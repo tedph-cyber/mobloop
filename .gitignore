@@ -1,0 +1,9 @@
+node_modules/
+dist/
+
+# local secrets, if any ever get added
+.env
+.env.*
+
+.DS_Store
+Thumbs.db
