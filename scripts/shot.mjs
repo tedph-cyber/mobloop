@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { chromium } from 'playwright';
 
 const SHOTS = process.env.SHOT_DIR ?? join(tmpdir(), 'mobloop-shots');
+const BASE = process.env.BASE_URL ?? 'http://localhost:4173';
 const fixture = join(tmpdir(), 'mobloop-demo.wav');
 mkdirSync(SHOTS, { recursive: true });
 
@@ -94,7 +95,7 @@ page.on('console', (msg) => {
 });
 page.on('pageerror', (err) => consoleErrors.push(String(err)));
 
-await page.goto('http://localhost:4173/', { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(600);
 await page.screenshot({ path: join(SHOTS, '01-empty.png') });
 
@@ -197,6 +198,7 @@ console.log(
       library,
       consoleErrors,
       shots: SHOTS,
+      base: BASE,
     },
     null,
     2,
