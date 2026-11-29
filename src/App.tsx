@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { BarPills } from './components/BarPills.tsx';
 import { EmptyState } from './components/EmptyState.tsx';
 import { ExportSheet } from './components/ExportSheet.tsx';
+import { InstallBanner } from './components/InstallBanner.tsx';
 import { LibraryPage } from './components/LibraryPage.tsx';
 import { Nav, type Tab } from './components/Nav.tsx';
 import { SetupPage } from './components/SetupPage.tsx';
@@ -9,6 +10,7 @@ import { TempoBlock } from './components/TempoBlock.tsx';
 import { TempoPage } from './components/TempoPage.tsx';
 import { Transport } from './components/Transport.tsx';
 import { Waveform } from './components/Waveform.tsx';
+import { useInstallPrompt } from './hooks/useInstallPrompt.ts';
 import { player, useStore } from './state/store.ts';
 
 type WakeLockLike = { release: () => Promise<void> };
@@ -32,6 +34,7 @@ export default function App() {
   const [dragging, setDragging] = useState(false);
   const [tab, setTab] = useState<Tab>('loop');
   const [exportOpen, setExportOpen] = useState(false);
+  const install = useInstallPrompt();
 
   useEffect(() => {
     void hydrate();
@@ -196,6 +199,15 @@ export default function App() {
               </button>
             </div>
           </header>
+
+          {install.visible && (
+            <InstallBanner
+              ios={install.ios}
+              canInstall={install.canInstall}
+              onInstall={() => void install.install()}
+              onDismiss={install.dismiss}
+            />
+          )}
 
           {tab === 'loop' && (
             <>

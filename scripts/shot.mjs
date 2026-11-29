@@ -108,6 +108,18 @@ const loaded = {
   status: (await page.locator('.readout span').textContent())?.trim(),
 };
 
+// headless Chromium never fires beforeinstallprompt, so fake the event to
+// exercise the banner and its dismiss state
+await page.evaluate(() => {
+  window.dispatchEvent(new Event('beforeinstallprompt'));
+});
+await page.waitForTimeout(300);
+const installVisible = await page.locator('.install').isVisible().catch(() => false);
+await page.screenshot({ path: join(SHOTS, '02b-install.png') });
+await page.locator('.install-close').click();
+await page.waitForTimeout(200);
+const installAfterDismiss = await page.locator('.install').count();
+
 // real playback: ring must advance and the state must flip
 const ringBefore = await page
   .locator('.play-ring .progress')
@@ -196,6 +208,7 @@ console.log(
       },
       exported,
       library,
+      install: { installVisible, installAfterDismiss },
       consoleErrors,
       shots: SHOTS,
       base: BASE,
